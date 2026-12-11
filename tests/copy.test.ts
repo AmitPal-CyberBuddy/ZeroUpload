@@ -127,6 +127,14 @@ describe('the copy under a tool page', () => {
     expect(images).toContain(formatBytes(OPERATION_BUDGETS.imagesToPdf.maxBytes));
   });
 
+  it('quotes the PDF compression budget and its image-only scope', () => {
+    const text = prose('pdf-compressor');
+    expect(text).toContain(formatBytes(OPERATION_BUDGETS.pdfCompress.maxBytes));
+    expect(text).toContain(String(OPERATION_BUDGETS.pdfCompress.maxPages));
+    expect(text).toMatch(/transparent images/i);
+    expect(text).toMatch(/text-only/i);
+  });
+
   it('quotes the encrypted-archive budget as well as the plain one', () => {
     // The number that changes when someone tunes memory use: both must move
     // together, or the warning before creation describes the wrong ceiling.

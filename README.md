@@ -37,7 +37,7 @@ capabilities cut across formats:
 | Capability | Formats | Tools behind it |
 | --- | --- | --- |
 | **Convert** | JPG, PNG, WebP, AVIF, GIF, BMP, SVG, HEIC, JSON, Base64 | Image Converter, Favicon, JSON Formatter, Base64 |
-| **Compress** | JPG, PNG, WebP, AVIF, PDF | Image Compressor, PDF Editor |
+| **Compress** | JPG, PNG, WebP, AVIF, PDF | Image Compressor, PDF Compressor |
 | **Lock** | PDF, ZIP | Protect PDF, Create ZIP |
 | **Unlock** | PDF, DOCX, XLSX, PPTX | Unlock PDF, Unlock Office |
 | **Convert / Export** | XLSX → CSV | Excel to CSV |
@@ -58,9 +58,10 @@ encode), compress with a quality dial and downscaling, resize to exact pixels,
 crop with a draggable frame, rotate and flip, and generate a complete favicon set
 from one square image.
 
-**PDF** — merge documents in the order you choose, split or extract pages, rotate
-pages, add content and rearrange pages in the beta editor, turn images into a PDF,
-password-protect with AES-256, and remove a password you already know. Edited
+**PDF** — compress embedded images while keeping text and page layout, merge
+documents in the order you choose, split or extract pages, rotate pages, add
+content and rearrange pages in the beta editor, turn images into a PDF,
+password-protect with AES-256, and remove a password you already know. Rewritten
 copies may lose interactive features or invalidate signatures; keep the original.
 
 **Archives and Office** — build a ZIP (optionally with an AES-256 password), see
@@ -104,6 +105,7 @@ not fail halfway through.
 | A file being hashed | 512 MB |
 | Image batch | 50 images / 300 MB |
 | Merging PDFs | 50 documents / 250 MB / 3,000 pages |
+| Compressing one PDF | 200 MB / 300 pages |
 | Images into one PDF | 200 images / 150 MB |
 | Creating a ZIP | 2,000 files / 512 MB |
 | Creating an encrypted ZIP | 500 files / 64 MB |

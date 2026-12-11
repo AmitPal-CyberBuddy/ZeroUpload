@@ -16,6 +16,7 @@ import { ToolError } from '../files/errors';
 import { OPERATION_BUDGETS, assertCumulativeBudget, assertPageBudget } from '../files/budget';
 import type {
   ExtractOptions,
+  PdfCompressionOptions,
   PdfEdit,
   ImagesToPdfOptions,
   PageInfo,
@@ -26,11 +27,12 @@ import type {
   PdfSource,
 } from './protocol';
 import { MAX_PDF_PASSWORD_LENGTH } from './protocol';
+import { assertCompressionOptions, compressDocumentImages } from './compressImages';
 
 export interface OperationContext {
   /** 0–1. Called from inside the worker; each call is a `postMessage`. */
   onProgress?: (ratio: number) => void;
-  /** Cooperative cancellation, polled between documents. */
+  /** Cooperative cancellation, polled between documents or embedded images. */
   isCancelled?: () => boolean;
 }
 
@@ -429,6 +431,44 @@ async function runImagesToPdf(
 }
 
 /**
+ * Image-aware compression.
+ *
+ * Unlike a print-to-PDF workflow, this never rasterises a page: text, vectors,
+ * links and page geometry stay in the document. Only supported image XObjects
+ * are decoded and re-encoded as smaller JPEGs, one at a time, inside the worker.
+ */
+async function runCompress(
+  source: PdfSource,
+  options: PdfCompressionOptions,
+  context: OperationContext,
+): Promise<PdfOutcome> {
+  // Validate before reading: a bad setting should cost nothing.
+  assertCompressionOptions(options);
+  assertActive(context);
+  if (source.blob.size > OPERATION_BUDGETS.pdfCompress.maxBytes) {
+    throw new ToolError(
+      'too-large',
+      `${source.name || 'This PDF'} is larger than the 200 MB limit for this tool.`,
+      'Split the document first, then compress the parts.',
+    );
+  }
+
+  const inputBytes = await readSource(source);
+  const doc = await loadDocument(inputBytes);
+  const pageCount = doc.getPageCount();
+  assertPageBudget(pageCount, OPERATION_BUDGETS.pdfCompress);
+  assertActive(context);
+
+  const compression = await compressDocumentImages(doc, options, context);
+  assertActive(context);
+  doc.setProducer('ZeroUpload');
+  context.onProgress?.(0.95);
+  const bytes = await doc.save({ useObjectStreams: true, updateFieldAppearances: false });
+  context.onProgress?.(1);
+  return { documents: [bytes], pages: [], pageCount, documentCount: 1, compression };
+}
+
+/**
  * A protection request is a password from a keyboard, so every rule here is a
  * message the user can act on — never a library exception surfaced raw.
  *
@@ -654,6 +694,8 @@ export async function runOperation(
       return runRotate(operation.source, operation.degrees, operation.pages, context);
     case 'images-to-pdf':
       return runImagesToPdf(operation.images, operation.options, context);
+    case 'compress':
+      return runCompress(operation.source, operation.options, context);
     case 'protect':
       return runProtect(operation.source, operation.protection, context);
     case 'unlock':

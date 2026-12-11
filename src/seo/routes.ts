@@ -33,6 +33,12 @@ export function prerenderRoutes(): PrerenderRoute[] {
      */
     { path: '/tools/workspace/', meta: PAGE_META['/tools/workspace/'] },
     { path: '/how-it-works/', meta: PAGE_META['/how-it-works/'] },
+    /*
+     * Pentester Mode ships prerendered too: the acknowledgement gate and the
+     * safety contract are real content for a crawler, and the route must exist
+     * as a link target from the header switch.
+     */
+    { path: '/test-fixtures/', meta: PAGE_META['/test-fixtures/'] },
   ];
 
   // A category page is only worth indexing when it has something to list;

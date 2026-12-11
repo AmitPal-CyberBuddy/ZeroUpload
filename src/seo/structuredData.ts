@@ -258,6 +258,40 @@ function docSchema(root: string): Json {
   };
 }
 
+/**
+ * Pentester Mode: a plain WebPage plus its breadcrumb, same shape as the
+ * architecture page. Deliberately not a SoftwareApplication — the page sells
+ * nothing and rates nothing; it states what the workspace does and does not
+ * do, which is what the description carries.
+ */
+function fixturesSchema(root: string): Json {
+  const url = absolute(root, '/test-fixtures/');
+  const meta = PAGE_META['/test-fixtures/'];
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': `${url}#page`,
+        url,
+        name: meta.title,
+        description: meta.description,
+        inLanguage: 'en',
+        isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: absolute(root, '/') },
+        breadcrumb: { '@id': `${url}#breadcrumb` },
+      },
+      {
+        ...breadcrumb(root, [
+          { name: SITE_NAME, path: '/' },
+          { name: 'Upload Test Fixtures', path: '/test-fixtures/' },
+        ]),
+        '@id': `${url}#breadcrumb`,
+      },
+    ],
+  };
+}
+
 /** JSON-LD for a canonical path, or `null` for pages that should not carry any. */
 /**
  * The workspace page: a WebApplication, like a tool page, but described by what it
@@ -381,6 +415,7 @@ export function structuredDataFor(path: string, root: string): string | null {
    */
   else if (canonical === '/tools/workspace/') data = workspaceSchema(root);
   else if (canonical === '/how-it-works/') data = docSchema(root);
+  else if (canonical === '/test-fixtures/') data = fixturesSchema(root);
   else {
     const segments = canonical.split('/').filter(Boolean);
     if (segments.length === 2 && segments[0] === 'tools') {

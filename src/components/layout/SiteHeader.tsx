@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { ZeroMark } from '../brand/ZeroMark';
 import { Icon } from '../ui/Icon';
+import { FIXTURES_PATH, isFixturesPath, returnToFileTools } from '../../lib/modeSwitch';
 import { useTheme } from '../../hooks/useTheme';
 import { openPalette } from './paletteBus';
 import { searchShortcut } from '../../lib/platform';
@@ -18,6 +19,8 @@ export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { theme, toggle } = useTheme();
   const location = useLocation();
+  const navigate = useNavigate();
+  const onFixtures = isFixturesPath(location.pathname);
   /*
    * The prerendered HTML is built in Node, where there is no `navigator` — so the
    * markup always ships "Ctrl K" and the label is corrected after mount. Sniffing
@@ -119,6 +122,29 @@ export function SiteHeader() {
         </nav>
 
         <div className="header-actions">
+          {/* Mode switch: file tools vs the Pentester Mode fixture workspace.
+              "File Tools" restores the exact place the reader left — via
+              history when they came from inside the app. */}
+          <div className="mode-switch" role="group" aria-label="Workspace mode">
+            <button
+              type="button"
+              className={`mode-switch__seg${onFixtures ? '' : ' is-active'}`}
+              aria-current={onFixtures ? undefined : 'page'}
+              onClick={() => {
+                if (onFixtures) returnToFileTools(navigate);
+              }}
+            >
+              File Tools
+            </button>
+            <Link
+              to={FIXTURES_PATH}
+              className={`mode-switch__seg${onFixtures ? ' is-active' : ''}`}
+              aria-current={onFixtures ? 'page' : undefined}
+            >
+              Pentester Mode
+            </Link>
+          </div>
+
           {/* The hint follows the keyboard: ⌘ on Apple, Ctrl everywhere else. */}
           <button
             type="button"
@@ -182,6 +208,32 @@ export function SiteHeader() {
             Source on GitHub
             <Icon name="external" size={14} />
           </a>
+
+          {/* The segmented switch is hidden below 860px; the menu carries the
+              same choice as two full-width rows. */}
+          <div className="mobile-menu__modes" role="group" aria-label="Workspace mode">
+            <button
+              type="button"
+              className={`mobile-menu__mode${onFixtures ? '' : ' is-active'}`}
+              aria-current={onFixtures ? undefined : 'page'}
+              onClick={() => {
+                setMenuOpen(false);
+                if (onFixtures) returnToFileTools(navigate);
+              }}
+            >
+              File Tools
+              <Icon name="chevron" size={14} />
+            </button>
+            <Link
+              to={FIXTURES_PATH}
+              className={`mobile-menu__mode${onFixtures ? ' is-active' : ''}`}
+              aria-current={onFixtures ? 'page' : undefined}
+              onClick={() => setMenuOpen(false)}
+            >
+              Pentester Mode
+              <Icon name="chevron" size={14} />
+            </Link>
+          </div>
         </div>
       ) : null}
     </header>

@@ -64,7 +64,7 @@ jobs:
       - name: Weigh the bundle
         run: npm run weigh
 
-  # The four browser checks were documented as evidence but never run in CI, so
+  # The browser checks were documented as evidence but never run in CI, so
   # the only tests that look at real layout and pointer behaviour were manual.
   # Chromium is the heaviest dependency here and is cached on its own key; a
   # failure in this job is reported separately from the logic suite because its
@@ -125,6 +125,7 @@ jobs:
           npm run test:browser-xlsx
           npm run test:browser-inspector
           npm run test:browser-pdf-editor
+          npm run test:browser-pdf-compressor
 
           # The interaction checks above look at specific tools. This one looks
           # at every page in the sitemap, at four widths in both colour schemes,

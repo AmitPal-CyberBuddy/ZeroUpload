@@ -214,7 +214,14 @@ export const CAPABILITY_TABLE: Record<FileFamily, CapabilityEdge[]> = {
     { capability: 'merge', tool: 'merge-pdf', label: 'Merge with other PDFs' },
     { capability: 'split', tool: 'split-pdf', label: 'Split or extract pages' },
     { capability: 'rotate', tool: 'rotate-pdf', label: 'Rotate pages' },
-    { capability: 'compress', tool: 'pdf-editor', label: 'Rebuild at a smaller size', note: 'Removes unused objects; the page content is re-encoded, so keep the original.' },
+    {
+      capability: 'compress',
+      tool: 'pdf-compressor',
+      accepts: ['pdf'],
+      produces: ['pdf'],
+      label: 'Compress this PDF',
+      note: 'Re-encodes supported embedded images while keeping text and vectors; reports the real byte saving.',
+    },
     { capability: 'lock', tool: 'protect-pdf', label: 'Add a password (AES-256)' },
     {
       capability: 'unlock',
@@ -318,6 +325,10 @@ export function convertibleFormats(family: FileFamily, from?: FormatId): FormatI
   const out = new Set<FormatId>();
   for (const edge of CAPABILITY_TABLE[family]) {
     if (edge.available === false) continue;
+    // Compression and other in-place operations may produce the same format,
+    // but that is not a conversion. Only format changes and exports belong in
+    // the workspace's "can become" row.
+    if (edge.capability !== 'convert' && edge.capability !== 'export') continue;
     for (const format of edge.produces ?? []) {
       if (format !== from) out.add(format);
     }

@@ -20,6 +20,7 @@ export const TOOL_LOADERS: Record<string, () => Promise<{ default: ComponentType
   'crop': () => import('../tools/transform/CropTool'),
   'rotate': () => import('../tools/transform/RotateTool'),
   'pdf-editor': () => import('../tools/pdf/PdfEditorTool'),
+  'pdf-compressor': () => import('../tools/pdf/PdfCompressorTool'),
   'merge-pdf': () => import('../tools/pdf/MergePdfTool'),
   'split-pdf': () => import('../tools/pdf/SplitPdfTool'),
   'rotate-pdf': () => import('../tools/pdf/RotatePdfTool'),

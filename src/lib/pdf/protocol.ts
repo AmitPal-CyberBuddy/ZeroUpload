@@ -58,6 +58,22 @@ export interface ImagesToPdfOptions {
   margin: number;
 }
 
+/** Settings for image-aware PDF compression. Page content is never rasterised. */
+export interface PdfCompressionOptions {
+  /** JPEG encoder quality, 0.3–0.9. */
+  quality: number;
+  /** Longest edge of a re-encoded image, in pixels (600–3000). */
+  maxDimension: number;
+}
+
+export interface PdfCompressionStats {
+  imagesCompressed: number;
+  /** Supported candidate images whose replacement was not smaller or decodable. */
+  imagesSkipped: number;
+  /** Bytes removed from image streams before the PDF itself is serialised. */
+  imageBytesSaved: number;
+}
+
 /**
  * How to protect a document.
  *
@@ -107,6 +123,7 @@ export type PdfOperation =
       pages?: number[];
     }
   | { kind: 'images-to-pdf'; images: PdfImageSource[]; options: ImagesToPdfOptions }
+  | { kind: 'compress'; source: PdfSource; options: PdfCompressionOptions }
   | { kind: 'protect'; source: PdfSource; protection: PdfProtection }
   | { kind: 'unlock'; source: PdfSource; password: string };
 
@@ -126,6 +143,8 @@ export interface PdfOutcome {
    * can say "protection removed" instead of guessing from the password field.
    */
   wasEncrypted?: boolean;
+  /** Set by `compress`: what happened to the embedded image streams. */
+  compression?: PdfCompressionStats;
 }
 
 /** Wire form — `ArrayBuffer`s so they can be transferred, not copied. */
@@ -135,6 +154,7 @@ export interface PdfWireOutcome {
   pageCount: number;
   documentCount: number;
   wasEncrypted?: boolean;
+  compression?: PdfCompressionStats;
 }
 
 export type PdfWorkerRequest =
@@ -171,6 +191,7 @@ export function encodePdfOutcome(outcome: PdfOutcome): { wire: PdfWireOutcome; t
       pageCount: outcome.pageCount,
       documentCount: outcome.documentCount,
       wasEncrypted: outcome.wasEncrypted,
+      compression: outcome.compression,
     },
     transfer: buffers,
   };
@@ -183,5 +204,6 @@ export function decodePdfOutcome(wire: PdfWireOutcome): PdfOutcome {
     pageCount: wire.pageCount,
     documentCount: wire.documentCount,
     wasEncrypted: wire.wasEncrypted,
+    compression: wire.compression,
   };
 }

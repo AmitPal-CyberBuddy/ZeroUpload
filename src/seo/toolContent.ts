@@ -163,6 +163,31 @@ export const TOOL_CONTENT: Record<string, ToolContent> = {
     faq: [{ q: 'Is my PDF uploaded?', a: NO_UPLOAD }, { q: 'Does a rectangle securely remove text?', a: 'No. The original content remains underneath. Use a dedicated secure redaction tool for sensitive information.' }, { q: 'Does it change the original?', a: AFTER_PROCESSING }],
   },
 
+  'pdf-compressor': {
+    summary:
+      'Re-encodes supported embedded images inside a PDF at the quality and maximum dimension you choose, then writes a new document and reports its actual byte size. Page content is never rasterised, so selectable text and vector graphics remain in place.',
+    does: [
+      'Compresses embedded JPEG images and standard 8-bit RGB or grayscale image streams, one image at a time, inside a background worker.',
+      'Offers balanced, aggressive and maximum-saving presets, plus manual quality and dimension controls; images are never upscaled.',
+      'Keeps a replacement only when it is smaller than the original image stream, and reports how many supported images were optimized, skipped or left unchanged.',
+      'Shows the real before-and-after PDF size, including when a rewrite produces an equal or larger file.',
+    ],
+    limits: [
+      'One document up to 200 MB and 300 pages. Very large individual images, transparent images and unusual colour spaces are left untouched.',
+      'A text-only or already-optimized PDF may not shrink. This is image compression, not OCR, redaction or a general-purpose PDF optimiser.',
+      'Re-encoding is lossy and irreversible for the images that change. Keep the original if you may need the full-quality version.',
+      'Rewriting invalidates digital signatures. Check forms, links, annotations and bookmarks in the output before relying on it.',
+      'Password-protected PDFs must be unlocked first; this tool does not remove or guess passwords.',
+    ],
+    faq: [
+      { q: 'Is my PDF uploaded to compress it?', a: NO_UPLOAD },
+      { q: 'Will the text stay selectable?', a: 'Yes. The tool changes supported image XObjects rather than rendering pages to pictures, so existing text and vector content stay in the PDF. Text inside a scanned image remains part of that image unless the source already had an OCR text layer.' },
+      { q: 'Why did my PDF not get smaller?', a: 'It may contain mostly text, already-compressed images, transparent images or image formats this tool deliberately leaves alone. The result reports the actual output size and how many supported images changed or were skipped instead of claiming a saving that did not happen.' },
+      { q: 'Does compression remove a password?', a: 'No. A password-protected PDF must be opened and unlocked first. This tool only rewrites supported images in a document it can already read, and it never attempts to guess a password.' },
+      { q: 'What happens to the original?', a: AFTER_PROCESSING },
+    ],
+  },
+
   'merge-pdf': {
     summary:
       'Copies the pages of several PDFs into one document in the order you arrange them, bookmarking nothing and rewriting nothing.',

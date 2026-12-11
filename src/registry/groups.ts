@@ -1,5 +1,5 @@
 /**
- * How the twenty-two tool pages are presented as a smaller number of jobs.
+ * How the twenty-three tool pages are presented as a smaller number of jobs.
  *
  * The complaint this answers is concrete: "Unlock PDF" and "Unlock Office" were
  * two catalogue entries for one task, and "Image Converter" listed formats in its
@@ -89,9 +89,9 @@ export const CAPABILITY_HUBS: CapabilityHub[] = [
     name: 'Compress',
     heading: 'Make a file smaller without guessing.',
     blurb:
-      'Re-encode images at a quality you choose, or rebuild a PDF with its unused objects removed. Every result reports the measured byte saving — and says so when a file would get bigger.',
+      'Re-encode images at a quality you choose, or shrink the embedded pictures in a PDF while keeping its text. Every result reports the measured byte saving — and says so when a file would get bigger.',
     formats: ['jpg', 'png', 'webp', 'avif', 'pdf'],
-    tools: ['image-compressor', 'pdf-editor'],
+    tools: ['image-compressor', 'pdf-compressor'],
     caveat: 'Lossy re-encoding is irreversible. The original on your disk is never modified.',
     enabled: true,
   },

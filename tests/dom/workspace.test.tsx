@@ -75,8 +75,12 @@ describe('workspace', () => {
 
     const text = view.container.textContent ?? '';
     expect(text).toContain('Merge with other PDFs');
+    expect(text).toContain('Compress this PDF');
     expect(text).toContain('Add a password');
     expect(text).toContain('Remove a known password');
+    const compress = [...view.container.querySelectorAll<HTMLElement>('.workspace-action')]
+      .find((action) => action.textContent?.includes('Compress this PDF'));
+    expect(compress?.querySelector('a')?.getAttribute('href')).toBe('/tools/pdf-compressor/');
     expect(view.errors).toEqual([]);
     await view.unmount();
   });

@@ -10,7 +10,7 @@ import { getToolAny, getTool, type ToolDefinition } from '../registry/tools';
  * the registry *hides* behind a flag, so the day anything mounted it outside the
  * router it crashed on `undefined.slug` instead of rendering.
  *
- * Two things are fixed here rather than in twenty-one call sites:
+ * Two things are fixed here rather than in every tool call site:
  *
  *  - `getToolAny` is used, so a flagged tool can still describe itself. Routing —
  *    not the component — is what decides whether anyone reaches it.

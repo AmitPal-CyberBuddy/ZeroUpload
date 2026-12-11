@@ -73,6 +73,18 @@ const STATIC_ENTRIES: Entry[] = [
     aliases: ['open a file', 'i have a file', 'auto detect'],
   },
   {
+    slug: 'pentester-mode',
+    name: 'Pentester Mode — generate upload test fixtures',
+    blurb: 'Authorized, local-only fixture generator for upload testing.',
+    description:
+      'Generate benign test files for authorized upload testing — sizes, extensions, MIME mismatches, hostile names — entirely in your browser.',
+    categoryName: 'Start here',
+    href: '/test-fixtures/',
+    icon: 'shield',
+    keywords: ['pentester', 'fixture', 'test file', 'upload test', 'eicar', 'mismatch', 'canary'],
+    aliases: ['pentester mode', 'generate fixtures', 'test fixtures'],
+  },
+  {
     slug: 'all-tools',
     name: 'All tools',
     blurb: 'The full catalogue, grouped by what you are working on.',
