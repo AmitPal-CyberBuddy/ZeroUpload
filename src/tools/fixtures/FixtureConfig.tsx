@@ -290,8 +290,9 @@ export function FixtureConfig({
         <Segmented
           label="Size mode"
           value={plan.sizeMode}
-          onChange={(value) => onChange({ sizeMode: value === 'truncate' ? 'truncate' : 'pad' })}
+          onChange={(value) => onChange({ sizeMode: value as FixturePlan['sizeMode'] })}
           options={[
+            { value: 'natural', label: 'Natural sizes' },
             { value: 'pad', label: 'Pad to exact' },
             { value: 'truncate', label: 'Cut to exact' },
           ]}
@@ -299,7 +300,9 @@ export function FixtureConfig({
         <p className="fx-hint">
           {plan.sizeMode === 'pad'
             ? 'Padding stays valid: newlines in text, after-%%EOF lines in PDF, patched headers in images.'
-            : 'Cutting deliberately breaks signatures: truncated byte streams, half structures.'}
+            : plan.sizeMode === 'truncate'
+              ? 'Cutting deliberately breaks signatures: truncated byte streams, half structures.'
+              : 'Natural mode: only natural and empty sizes produce files — boundary specs are listed as skipped.'}
         </p>
       </div>
 

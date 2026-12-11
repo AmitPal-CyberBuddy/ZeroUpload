@@ -1,4 +1,5 @@
-import type { FixturePlan, FixtureRunResult, GeneratedFixture } from '../../lib/fixtures';
+import { Link } from 'react-router-dom';
+import type { FixturePlan, FixtureRunResult, GeneratedFixture, Validity } from '../../lib/fixtures';
 import {
   buildManifest,
   bundleFixtures,
@@ -20,11 +21,38 @@ interface FixtureResultsProps {
 }
 
 /**
+ * All four validity states, spelled out. The honesty rule in the plan: a
+ * padded boundary file never claims to be a pristine valid file, and an
+ * empty file says so rather than hiding behind a generic badge.
+ */
+const VALIDITY_LABEL: Record<Validity, string> = {
+  valid: 'Valid',
+  'valid-padded': 'Valid (padded)',
+  malformed: 'Malformed by design',
+  empty: 'Empty (0 B)',
+};
+
+const VALIDITY_CLASS: Record<Validity, string> = {
+  valid: 'fx-validity--ok',
+  'valid-padded': 'fx-validity--padded',
+  malformed: 'fx-validity--bad',
+  empty: 'fx-validity--empty',
+};
+
+const VALIDITY_TITLE: Record<Validity, string> = {
+  valid: 'Bytes match the declared format',
+  'valid-padded': 'Structure intact — padded to the exact size',
+  malformed: 'Malformed on purpose',
+  empty: 'Zero-byte file',
+};
+
+/**
  * Right pane: the manifest, in full. Every row carries the identity a tester
- * has to match against the target's response — filename, declared MIME,
- * exact size, SHA-256, objective, validity — and the actions are the ones
- * that matter after a run: single file, whole bundle, JSON/CSV manifest.
- * Skipped cells stay visible: a refusal with a reason, never a silent gap.
+ * has to match against the target's response — filename, detected type,
+ * extension, declared MIME, exact size, SHA-256, objective, validity — and
+ * the actions are the ones that matter after a run: single file, whole
+ * bundle, JSON/CSV manifest. Skipped cells stay visible: a refusal with a
+ * reason, never a silent gap.
  */
 export function FixtureResults({ run, plan, onClear }: FixtureResultsProps) {
   function downloadJson() {
@@ -79,12 +107,22 @@ export function FixtureResults({ run, plan, onClear }: FixtureResultsProps) {
             Pick a preset or configure the matrix, then generate — every file appears here with its
             full manifest before anything is downloaded.
           </span>
+          <span>
+            For deeper analysis of an existing file,{' '}
+            <Link className="link-inline" to="/tools/file-inspector/">
+              open File Inspector
+            </Link>
+            .
+          </span>
         </div>
       ) : (
         <>
           <p className="fx-runmeta">
             {run.fixtures.length} files · {formatBytes(run.totalBytes)} ·{' '}
-            {run.skipped.length} skipped
+            {run.skipped.length} skipped ·{' '}
+            <Link className="link-inline" to="/tools/file-inspector/">
+              File Inspector
+            </Link>
           </p>
 
           <ul className="fx-rows">
@@ -113,8 +151,6 @@ export function FixtureResults({ run, plan, onClear }: FixtureResultsProps) {
 }
 
 function FixtureRow({ fixture }: { fixture: GeneratedFixture }) {
-  const valid = fixture.validity === 'valid';
-
   return (
     <li className="fx-row">
       <div className="fx-row__head">
@@ -122,10 +158,10 @@ function FixtureRow({ fixture }: { fixture: GeneratedFixture }) {
           {fixture.fileName}
         </span>
         <span
-          className={`fx-validity${valid ? ' fx-validity--ok' : ' fx-validity--bad'}`}
-          title={valid ? 'Bytes match the declared format' : 'Malformed on purpose'}
+          className={`fx-validity ${VALIDITY_CLASS[fixture.validity]}`}
+          title={VALIDITY_TITLE[fixture.validity]}
         >
-          {valid ? 'Valid' : 'Malformed by design'}
+          {VALIDITY_LABEL[fixture.validity]}
         </span>
       </div>
 
@@ -133,6 +169,14 @@ function FixtureRow({ fixture }: { fixture: GeneratedFixture }) {
         <div>
           <dt>Template</dt>
           <dd>{fixture.templateLabel}</dd>
+        </div>
+        <div>
+          <dt>Detected</dt>
+          <dd>{fixture.naturalMime}</dd>
+        </div>
+        <div>
+          <dt>Extension</dt>
+          <dd>{fixture.extension}</dd>
         </div>
         <div>
           <dt>Declared MIME</dt>
@@ -176,9 +220,13 @@ function FixtureRow({ fixture }: { fixture: GeneratedFixture }) {
           <Icon name="download" size={14} /> Download
         </button>
         <CopyButton value={fixture.fileName} label="Copy name" />
+        <CopyButton value={fixture.sha256} label="Copy hash" />
         {nameRisk(fixture.fileName) ? (
-          <span className="fx-row__risk" title="Hostile filename — download it to a safe directory">
-            <Icon name="alert" size={13} /> hostile name
+          <span
+            className="fx-row__risk"
+            title="Browsers may rename this file on download — the ZIP bundle keeps the exact name"
+          >
+            <Icon name="zip" size={13} /> ZIP for exact name
           </span>
         ) : null}
       </div>

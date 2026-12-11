@@ -22,6 +22,7 @@
     "weigh": "node scripts/weigh.mjs",
     "verify": "npm run build && npm test && npm run test:dom && npm run weigh",
     "test:browser-layout": "node scripts/check-responsive.mjs",
+    "test:browser-fixtures": "node scripts/check-fixtures.mjs",
     "test:browser-pdf-editor": "node scripts/check-pdf-editor.mjs",
     "test:browser-pdf-compressor": "node scripts/check-pdf-compressor.mjs",
     "test:browser-inspector": "node scripts/check-inspector-compare.mjs",

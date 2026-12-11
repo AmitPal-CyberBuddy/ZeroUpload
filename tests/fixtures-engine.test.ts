@@ -536,3 +536,32 @@ describe('manifest and bundle', () => {
     });
   });
 });
+
+describe('locality', () => {
+  it('generates with fetch disabled and XMLHttpRequest absent', async () => {
+    // Plan §3: the engine never performs network I/O. Fetch is stubbed to
+    // fail loudly if anything reaches for it; Node has no XMLHttpRequest at
+    // all, so "absent" is asserted rather than assumed — and any reference
+    // to it inside the engine would throw a ReferenceError here.
+    const originalFetch = globalThis.fetch;
+    let fetchCalls = 0;
+    globalThis.fetch = (() => {
+      fetchCalls += 1;
+      throw new Error('network access attempted');
+    }) as typeof globalThis.fetch;
+
+    try {
+      expect(typeof XMLHttpRequest).toBe('undefined');
+      const plan = basePlan({
+        templates: ['png', 'zip', 'html'],
+        sizes: [{ kind: 'natural' }],
+      });
+      const run = await generateFixtures(plan);
+      expect(run.fixtures).toHaveLength(3);
+      expect(run.fixtures.every((fixture) => fixture.size > 0)).toBe(true);
+      expect(fetchCalls).toBe(0);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+});

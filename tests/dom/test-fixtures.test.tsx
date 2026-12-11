@@ -132,6 +132,13 @@ describe('the fixture workbench', () => {
       /\.(png|jpg|gif|bmp|tif|svg)$/,
     );
     expect(page.container.querySelector('.fx-row__meta')?.textContent).toContain('SHA-256');
+    // Detected type and extension sit next to the declaration they contradict.
+    expect(page.container.querySelector('.fx-row__meta')?.textContent).toContain('Detected');
+    expect(page.container.querySelector('.fx-row__meta')?.textContent).toContain('Extension');
+    // Honest badge: a pristine natural file claims exactly "Valid".
+    expect(page.container.querySelector('.fx-validity')?.textContent).toBe('Valid');
+    // SHA-256 (short + copy).
+    button(page.container, 'Copy hash');
     expect(page.errors, page.errors.join('\n')).toEqual([]);
 
     await page.unmount();
