@@ -34,12 +34,16 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    # Build + 730 unit + 110 DOM + weigh ≈ 8 min on a hosted runner (the last
+    # runs landed at 7m35s–8m12s); the cap exists so a hung step fails the PR
+    # instead of holding the concurrency slot until the six-hour ceiling.
+    timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -71,12 +75,15 @@ jobs:
   # causes are different (driver, not code).
   browser:
     runs-on: ubuntu-latest
+    # Install + build + six interaction passes + the visual audit. The audit
+    # alone visits every sitemap route at four widths in both themes.
+    timeout-minutes: 45
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -85,10 +92,15 @@ jobs:
         run: npm ci
 
       - name: Cache Chromium
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
+          # Exact key on a lockfile change, but restore-keys lets a dependency
+          # bump reuse the previous browser download instead of re-fetching
+          # ~150 MB because a transitive package moved.
           key: chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            chromium-${{ runner.os }}-
 
       - name: Install Chromium
         run: npx playwright-core install --with-deps chromium
@@ -122,6 +134,7 @@ jobs:
           echo "Using $BROWSER_PATH"
 
           npm run test:browser-layout
+          npm run test:browser-fixtures
           npm run test:browser-xlsx
           npm run test:browser-inspector
           npm run test:browser-pdf-editor
