@@ -1,5 +1,5 @@
 import { act } from 'react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../src/App';
 import { render } from './render';
 
@@ -269,6 +269,77 @@ describe('the mode switch', () => {
       entry.click();
     });
     await waitFor(() => page.container.querySelector('.fixtures-gate'), 'the gate');
+    expect(page.errors, page.errors.join('\n')).toEqual([]);
+
+    await page.unmount();
+  });
+});
+
+describe('exports and pane tabs', () => {
+  it('hands every export a blob, then clears the run', async () => {
+    const page = await render(<App />, { route: '/test-fixtures/' });
+    await enterWorkbench(page);
+
+    await act(async () => {
+      preset(page.container, 'Baseline canaries').click();
+    });
+    await act(async () => {
+      button(page.container, 'Generate 4 files').click();
+    });
+    await waitFor(() => page.container.querySelector('.fx-row'), 'the result rows');
+
+    const createObjectURL = URL.createObjectURL as ReturnType<typeof vi.fn>;
+    const before = createObjectURL.mock.calls.length;
+    await act(async () => {
+      button(page.container, 'JSON').click();
+    });
+    await act(async () => {
+      button(page.container, 'CSV').click();
+    });
+    await act(async () => {
+      button(page.container, 'Download all (ZIP)').click();
+    });
+
+    const blobs = createObjectURL.mock.calls
+      .slice(before)
+      .map((call) => call[0] as Blob);
+    expect(blobs).toHaveLength(3);
+    expect(blobs.map((blob) => blob.type)).toEqual([
+      'application/json',
+      'text/csv',
+      'application/zip',
+    ]);
+
+    await act(async () => {
+      button(page.container, 'Clear').click();
+    });
+    expect(page.container.querySelector('.fx-row')).toBeNull();
+    expect(page.container.textContent).toContain('No fixtures yet');
+    expect(page.errors, page.errors.join('\n')).toEqual([]);
+
+    await page.unmount();
+  });
+
+  it('switches panes with the tabs (the layout below 980 px)', async () => {
+    const page = await render(<App />, { route: '/test-fixtures/' });
+    await enterWorkbench(page);
+
+    const slot = (name: string) => page.container.querySelector(`.fx-slot--${name}`);
+    // Configure is where an applied preset lands.
+    expect(slot('config')?.classList.contains('is-tab-active')).toBe(true);
+    expect(slot('results')?.classList.contains('is-tab-active')).toBe(false);
+
+    await act(async () => {
+      button(page.container, 'Results').click();
+    });
+    expect(slot('results')?.classList.contains('is-tab-active')).toBe(true);
+    expect(slot('config')?.classList.contains('is-tab-active')).toBe(false);
+
+    await act(async () => {
+      button(page.container, 'Library').click();
+    });
+    expect(slot('library')?.classList.contains('is-tab-active')).toBe(true);
+    expect(slot('config')?.classList.contains('is-tab-active')).toBe(false);
     expect(page.errors, page.errors.join('\n')).toEqual([]);
 
     await page.unmount();
