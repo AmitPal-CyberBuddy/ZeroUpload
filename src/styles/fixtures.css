@@ -44,7 +44,10 @@
 
 .mode-switch__seg.is-active {
   background: var(--accent);
-  color: var(--text-inverse);
+  /* --on-accent, not --text-inverse: in light theme the accent fill is dark
+     teal and ink-on-dark measures 3.89:1, while the token pair the buttons
+     use (white on #0b7f6b) is 4.93:1. */
+  color: var(--on-accent);
 }
 
 .mode-switch__seg:focus-visible {

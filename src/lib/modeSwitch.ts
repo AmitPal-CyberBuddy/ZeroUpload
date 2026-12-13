@@ -19,7 +19,9 @@ import type { NavigateFunction } from 'react-router-dom';
 export const FIXTURES_PATH = '/test-fixtures/';
 
 export function isFixturesPath(pathname: string): boolean {
-  return pathname.startsWith('/test-fixtures');
+  // Exact route or a child of it — not `startsWith('/test-fixtures')`, which
+  // would also claim a future route like `/test-fixtures-history/`.
+  return pathname === '/test-fixtures' || pathname.startsWith('/test-fixtures/');
 }
 
 /** The last non-fixture path seen in this session, for the direct-entry case. */

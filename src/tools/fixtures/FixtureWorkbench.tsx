@@ -88,7 +88,10 @@ export function FixtureWorkbench() {
           <Icon name="arrow-left" size={14} /> Back to File Tools
         </button>
 
-        <div className="fx-topbar__tabs" role="tablist" aria-label="Workbench panes">
+        {/* No role="tablist" here: Segmented already renders role="group"
+            with its own label, and a tablist that contains no role="tab"
+            children promises assistive tech a structure that isn't there. */}
+        <div className="fx-topbar__tabs">
           <Segmented
             label="Workbench pane"
             value={tab}

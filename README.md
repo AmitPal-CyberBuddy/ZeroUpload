@@ -79,6 +79,24 @@ SHA-256, SHA-512 or SHA-1 digests.
 Every tool opens into its own workspace, loads only the code it needs, and can be
 reached from the catalogue, the group pages, or the search palette.
 
+## Pentester Mode
+
+Behind a switch in the header, **Pentester Mode** is a separate workspace for
+authorized security testing. It generates harmless test files — size
+boundaries, extension and filename hostility, MIME mismatches, inert
+canaries, capped archives — for you to upload *by hand* to a system you are
+authorized to test. Everything is built in the tab: nothing is uploaded,
+nothing is scanned, no target is ever contacted, and no file it produces is
+an exploit.
+
+First entry asks for an explicit acknowledgement. Runs are capped (60 files,
+32 MB each, 96 MB per run; fixture archives additionally cap entries,
+expanded size, nesting depth and compression ratio), every generated buffer
+passes a banned-pattern safety scan before you can download it, and the EICAR
+test string stays skipped until you opt in. The full contract, and the
+reasons behind each cap, are in
+[`docs/pentester-mode-plan.md`](docs/pentester-mode-plan.md).
+
 ## Batch mode
 
 The image tools (compress, convert, resize, rotate and flip) accept up to **50
