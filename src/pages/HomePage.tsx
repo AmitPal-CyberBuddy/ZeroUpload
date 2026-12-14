@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ZeroMark, ZeroWordmark } from '../components/brand/ZeroMark';
 import { FileDrop } from '../components/file/FileDrop';
@@ -6,7 +6,7 @@ import { Icon, type IconName } from '../components/ui/Icon';
 import { ToolCard } from '../components/tool/ToolCard';
 import { CATEGORIES } from '../registry/categories';
 import { TOOLS, TOOLS_BY_CATEGORY } from '../registry/tools';
-import { JOB_GROUPS, jobHref } from '../registry/jobs';
+import { JOB_GROUPS, JOB_MAP, jobHref } from '../registry/jobs';
 import { setHandoff } from '../lib/files/handoff';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { PAGE_META } from '../seo/pages';
@@ -70,15 +70,26 @@ export function HomePage() {
               <ZeroWordmark size={1.4} />
             </span>
 
+            {/* Two block spans, not a <br>: Chromium balances the whole
+                element and will not rebalance the lines after a forced break,
+                which left "browser." alone on the last line. Separate blocks
+                balance separately, so each sentence wraps evenly. */}
             <h1 className="hero-title">
-              Every file tool you need.
-              <br />
-              Nothing leaves your browser.
+              <span>Every file tool you need.</span>
+              <span>Nothing leaves your browser.</span>
             </h1>
 
+            {/* Real links to the job pages, in the same vocabulary the footer
+                and catalogue use — the verbs were decorative text in the brand
+                colour, and "Protect"/"Inspect" named jobs the rest of the site
+                calls Lock and Verify. */}
             <p className="hero__caps">
-              Convert <span aria-hidden="true">·</span> Compress <span aria-hidden="true">·</span> Protect{' '}
-              <span aria-hidden="true">·</span> Unlock <span aria-hidden="true">·</span> Inspect
+              {(['convert', 'compress', 'lock', 'unlock', 'verify'] as const).map((id, index) => (
+                <Fragment key={id}>
+                  {index > 0 ? <span aria-hidden="true">·</span> : null}
+                  <Link to={jobHref(JOB_MAP[id])}>{JOB_MAP[id].name}</Link>
+                </Fragment>
+              ))}
             </p>
 
             <p className="hero__lede">
@@ -152,7 +163,6 @@ export function HomePage() {
       <section className="page section" aria-labelledby="jobs-title">
         <div className="section-head">
           <div>
-            <span className="eyebrow">Catalogue</span>
             <h2 id="jobs-title">Start with the job, not the file type.</h2>
             <p className="section-head__note">
               Eight jobs cover all {TOOLS.length} tools. Pick the one you are trying to do — the format you
@@ -174,7 +184,7 @@ export function HomePage() {
             <Link
               key={job.id}
               to={jobHref(job)}
-              className="category-card"
+              className={`category-card category-card--${job.id}`}
               style={{ ['--i' as string]: index }}
             >
               <div className="category-card__top">
@@ -261,7 +271,6 @@ export function HomePage() {
       <section className="page section" aria-labelledby="how-title">
         <div className="explain">
           <div className="explain__copy">
-            <span className="eyebrow">The local boundary</span>
             <h2 id="how-title">Your file enters. Nothing leaves.</h2>
             <p>
               ZeroUpload runs inside your browser. There is no server to send a file to, and no account
