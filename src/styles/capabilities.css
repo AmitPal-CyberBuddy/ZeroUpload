@@ -22,8 +22,13 @@
 .tool-formats {
   display: grid;
   gap: var(--s-2);
+  /* Fits the readout instead of stretching a single row across the page —
+     a one-line "Compress: PDF → PDF" band with 700px of empty box beside it
+     was dead space, not structure. */
+  width: fit-content;
+  max-width: 100%;
   margin: var(--s-3) 0 0;
-  padding: var(--s-3);
+  padding: var(--s-2) var(--s-3);
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   background: var(--surface);

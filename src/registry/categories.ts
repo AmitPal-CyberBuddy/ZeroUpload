@@ -50,11 +50,12 @@ export const CATEGORIES: Category[] = [
     verb: 'Work with pages',
     icon: 'pdf',
     description:
-      'Merge, split, rotate, protect and unlock PDFs — page by page, in the browser, without uploading the document.',
+      'Compress, merge, split, rotate, protect and unlock PDFs — page by page, in the browser, without uploading the document.',
     heading: 'PDF work, done page by page in your browser.',
     intro:
-      'Combine documents, take out the pages you need, fix a sideways scan, assemble photos into a PDF, or add and remove a password. Pages are copied rather than re-rendered, so text stays selectable and the document never leaves the tab.',
+      'Shrink image-heavy documents, combine files, take out the pages you need, fix a sideways scan, assemble photos into a PDF, or add and remove a password. Pages are copied rather than re-rendered, so text stays selectable and the document never leaves the tab.',
     guide: [
+      { need: 'The PDF is too large to email or upload', slug: 'pdf-compressor' },
       { need: 'Reorder pages or add text and images', slug: 'pdf-editor' },
       { need: 'Several PDFs have to become one', slug: 'merge-pdf' },
       { need: 'Only some pages matter, or one file per page', slug: 'split-pdf' },

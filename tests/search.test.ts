@@ -41,6 +41,13 @@ describe('search: task phrasing', () => {
     expect(top('make my photo smaller')[0]).toBe('image-compressor');
   });
 
+  it('maps PDF size-reduction phrasing to the PDF compressor', () => {
+    expect(top('compress pdf')[0]).toBe('pdf-compressor');
+    expect(top('reduce pdf size')[0]).toBe('pdf-compressor');
+    expect(top('pdf size reducer')[0]).toBe('pdf-compressor');
+    expect(top('make pdf smaller')[0]).toBe('pdf-compressor');
+  });
+
   it('maps "resize image" to the resizer', () => {
     expect(top('resize image')[0]).toBe('resize');
   });

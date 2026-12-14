@@ -259,10 +259,14 @@ for (const theme of themes) {
 
     /** Console noise that is a real defect, not a missing static asset. */
     const isRealError = (message) => !/favicon|404|Failed to load resource/i.test(message);
+    // Each error keeps the URL it happened on: attributing them all to
+    // routes[0] after the loop hid which page actually failed.
     const errors = [];
-    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('pageerror', (error) => errors.push({ message: error.message, url: page.url() }));
     page.on('console', (message) => {
-      if (message.type() === 'error' && isRealError(message.text())) errors.push(message.text());
+      if (message.type() === 'error' && isRealError(message.text())) {
+        errors.push({ message: message.text(), url: page.url() });
+      }
     });
 
     for (const route of routes) {
@@ -279,7 +283,10 @@ for (const theme of themes) {
     }
 
     totals.js += errors.length;
-    for (const message of errors) details.push({ theme, width, route: routes[0], kind: 'js', message });
+    for (const error of errors) {
+      const route = error.url.startsWith(base) ? error.url.slice(base.length) || '/' : error.url;
+      details.push({ theme, width, route, kind: 'js', message: error.message });
+    }
 
     await context.close();
     process.stdout.write(`  ${theme} @ ${width}px — ${routes.length} routes\n`);

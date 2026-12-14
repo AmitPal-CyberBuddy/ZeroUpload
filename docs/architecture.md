@@ -501,3 +501,29 @@ Delivered from this list: image → ICO/favicon generation (§5d).
 
 Rejected by design: user accounts, cloud sync, "AI" file endpoints, anything that requires a server to hold
 a file.
+
+## 14. Pentester Mode — the fixture workspace
+
+`/test-fixtures/` is a second workspace, deliberately **not** tool 24: it
+generates files instead of processing the reader's, so it stays out of the
+tool registry and behind its own header mode switch
+(`src/lib/modeSwitch.ts`, which also restores the exact place a reader left
+when they switch back).
+
+* **Engine** — `src/lib/fixtures/`: 20 templates (images, documents,
+  archives, script-label markers, EICAR), cartesian plan expansion under
+  hard caps (60 files / 32 MB per file / 96 MB per run; fixture ZIPs: 512
+  entries, 64 MB expanded, depth 6, ratio ≤ 100 : 1), a banned-pattern scan
+  every buffer must pass (`assertSafeContent`), SHA-256 via `@noble/hashes`,
+  JSON/CSV manifests, and a bounded fflate bundle that keeps hostile entry
+  names verbatim. The engine performs no network I/O — a test asserts it
+  with `fetch` stubbed to throw.
+* **UI** — `src/tools/fixtures/`: objective-grouped preset library, a chip
+  matrix whose live cross-product preview mirrors the generator's skip rules
+  byte for byte, and a results pane carrying filename, detected type,
+  extension, declared MIME, exact size, SHA-256, objective and a four-state
+  validity badge. Three panes ≥ 980 px, tabs below.
+* **Contract** — first-entry acknowledgement gate, a permanent
+  "Authorized testing · Local only" badge, EICAR behind an explicit opt-in,
+  no scanner and no uploader of any kind. The plan, cap table and deviation
+  log live in [`pentester-mode-plan.md`](pentester-mode-plan.md).

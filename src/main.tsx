@@ -11,6 +11,7 @@ import './styles/workspace.css';
 import './styles/pages.css';
 import './styles/tools.css';
 import './styles/batch.css';
+import './styles/fixtures.css';
 import './styles/polish.css';
 import './styles/capabilities.css';
 import './styles/a11y.css';

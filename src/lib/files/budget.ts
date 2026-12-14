@@ -57,6 +57,13 @@ export const OPERATION_BUDGETS = {
     maxPages: 200,
     hint: 'Build the document in two passes instead — the PDFs can be merged afterwards.',
   },
+  pdfCompress: {
+    noun: 'PDF',
+    maxBytes: 200 * 1024 * 1024,
+    maxItems: 1,
+    maxPages: 300,
+    hint: 'Split the document into smaller parts, compress each part, then merge them again.',
+  },
   zipCreate: {
     noun: 'files',
     maxBytes: 512 * 1024 * 1024,

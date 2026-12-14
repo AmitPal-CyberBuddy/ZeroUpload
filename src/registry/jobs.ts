@@ -7,8 +7,8 @@
  * arrive with a task, and only one of them can name the format before they start.
  *
  * `groups.ts` introduced four capability hubs — Convert, Compress, Lock, Unlock —
- * and they worked, but they covered ten of the twenty-two tools. The remaining
- * twelve had no job at all, so `/tools/` kept presenting the format list as its
+ * and they worked, but they covered ten of the twenty-three tools. The remaining
+ * thirteen had no job at all, so `/tools/` kept presenting the format list as its
  * main structure and the by-job strip read as a footnote above it. This module
  * finishes the job: every tool belongs to exactly one job, and the catalogue is
  * laid out as those jobs in this order.
@@ -76,9 +76,9 @@ export const JOB_GROUPS: JobGroup[] = [
     verb: 'Make it smaller',
     icon: 'compress',
     blurb:
-      'Re-encode an image at a quality you choose, or rebuild a PDF with its unused objects removed. Every result reports the measured saving.',
+      'Re-encode an image or the embedded pictures in a PDF at a quality you choose. Every result reports the measured saving.',
     formats: ['jpg', 'png', 'webp', 'avif', 'pdf'],
-    tools: ['image-compressor', 'pdf-editor'],
+    tools: ['image-compressor', 'pdf-compressor'],
   },
   {
     id: 'lock',
@@ -117,9 +117,9 @@ export const JOB_GROUPS: JobGroup[] = [
     verb: 'Arrange documents',
     icon: 'files',
     blurb:
-      'Merge several PDFs into one, take a range out, straighten a scanned page, or turn photos and scans into a single document.',
+      'Edit and reorder pages, merge several PDFs into one, take a range out, straighten a scanned page, or turn photos into a document.',
     formats: ['pdf', 'jpg', 'png'],
-    tools: ['merge-pdf', 'split-pdf', 'rotate-pdf', 'images-to-pdf'],
+    tools: ['pdf-editor', 'merge-pdf', 'split-pdf', 'rotate-pdf', 'images-to-pdf'],
   },
   {
     id: 'unpack',

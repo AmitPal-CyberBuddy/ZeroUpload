@@ -60,7 +60,7 @@ describe('recent tools in the palette', () => {
 
     const names = [...page.container.querySelectorAll('.palette__item-name')].map((node) => node.textContent?.trim());
     expect(names).not.toContain('Image Cropper');
-    // Twenty tools minus the one already in the chip row.
+    // The palette shows eight results; the recent chip above already names Crop.
     expect(names.length).toBe(8);
 
     await page.unmount();
@@ -202,7 +202,7 @@ describe('the catalogue accepts a query from the palette', () => {
       ...page.container.querySelectorAll('section.catalog-group .catalog-group__head h2'),
     ].map((node) => node.textContent?.trim());
     expect(headings).toEqual(['Lock']);
-    expect(page.container.querySelector('.catalog-count')?.textContent).toBe('2 of 22 tools');
+    expect(page.container.querySelector('.catalog-count')?.textContent).toBe('2 of 23 tools');
     // The chips are filters, not links: `aria-pressed` says which one is applied.
     const current = page.container.querySelector('.catalog-job[aria-pressed="true"]');
     expect(current?.textContent).toContain('Lock');

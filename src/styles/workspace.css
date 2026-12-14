@@ -581,11 +581,11 @@
 .stage__node {
   display: grid;
   place-items: center;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   border: 1px solid var(--line-strong);
-  font-size: 9px;
+  font-size: 12px;
   flex: none;
   transition:
     background var(--dur-base) var(--ease-out),
@@ -894,4 +894,76 @@
 
 @media (min-width: 1600px) and (min-height: 900px) {
   .result__preview, .result__preview img { max-height: clamp(320px, 32vh, 480px); }
+}
+
+/* --------------------------------------------------------------------------
+   Registration corners: the intake zone is the one surface every tool page
+   shares, and the dashed rectangle read as a generic upload box. Four accent
+   corner marks turn it into a viewfinder — the instrument language the rest
+   of the product already speaks — and they brighten while a file is held
+   over it. Decorative only (the label owns the semantics); hidden in the
+   compact variant where they would crowd a sidebar, and while an intake
+   error is showing so they cannot collide with the message.
+   -------------------------------------------------------------------------- */
+.filedrop::before,
+.filedrop::after,
+.filedrop__label::before,
+.filedrop__label::after {
+  content: '';
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--accent);
+  pointer-events: none;
+  transition:
+    border-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+.filedrop::before {
+  top: 9px;
+  left: 9px;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.filedrop::after {
+  bottom: 9px;
+  right: 9px;
+  border-left: 0;
+  border-top: 0;
+}
+
+.filedrop__label {
+  position: relative;
+}
+
+.filedrop__label::before {
+  top: 9px;
+  right: 9px;
+  border-left: 0;
+  border-bottom: 0;
+}
+
+.filedrop__label::after {
+  bottom: 9px;
+  left: 9px;
+  border-right: 0;
+  border-top: 0;
+}
+
+.filedrop[data-dragging]::before,
+.filedrop[data-dragging]::after,
+.filedrop[data-dragging] .filedrop__label::before,
+.filedrop[data-dragging] .filedrop__label::after {
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+
+.filedrop[data-compact]::before,
+.filedrop[data-compact]::after,
+.filedrop[data-compact] .filedrop__label::before,
+.filedrop[data-compact] .filedrop__label::after,
+.filedrop:has(> .filedrop__error)::after,
+.filedrop:has(> .filedrop__error) .filedrop__label::after {
+  display: none;
 }

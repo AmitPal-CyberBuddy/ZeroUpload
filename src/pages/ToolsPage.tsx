@@ -18,7 +18,7 @@ import { JOB_GROUPS, JOB_MAP, isJobId, jobHref } from '../registry/jobs';
  * That strip was the newer, better answer and it covered less than half the
  * tools, so the page still opened with the older structure and read as if the
  * grouping work had not happened here at all. Job is now the first axis and
- * covers all twenty-two tools; the format families are still real pages and still
+ * covers all twenty-three tools; the format families are still real pages and still
  * reachable, from the card tags and the row at the end of the page.
  */
 export function ToolsPage() {

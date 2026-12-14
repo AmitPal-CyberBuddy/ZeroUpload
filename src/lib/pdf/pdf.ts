@@ -16,6 +16,8 @@ import {
   type ExtractOptions,
   type PdfEdit,
   type ImagesToPdfOptions,
+  type PdfCompressionOptions,
+  type PdfCompressionStats,
   type PdfImageSource,
   type PdfOperation,
   type PdfOutcome,
@@ -23,7 +25,15 @@ import {
   type PdfSource,
 } from './protocol';
 
-export type { PdfEdit, ExtractOptions, ImagesToPdfOptions, PageInfo, PdfProtection } from './protocol';
+export type {
+  PdfEdit,
+  ExtractOptions,
+  ImagesToPdfOptions,
+  PageInfo,
+  PdfCompressionOptions,
+  PdfCompressionStats,
+  PdfProtection,
+} from './protocol';
 export { MAX_PDF_PASSWORD_LENGTH, PDF_CIPHER } from './protocol';
 export {
   MAX_PAGES_FOR_PER_PAGE_SPLIT,
@@ -36,7 +46,7 @@ export {
 export interface PdfRunOptions {
   /** 0–1, emitted from the worker as each document completes. */
   onProgress?: (ratio: number) => void;
-  /** Cooperative: checked between documents, not inside a single save. */
+  /** Cooperative: checked between documents and images, not inside a single save. */
   signal?: AbortSignal;
 }
 
@@ -138,6 +148,29 @@ export async function imagesToPdf(
   }));
   const outcome = await run({ kind: 'images-to-pdf', images: sources, options }, runOptions);
   return outcome.documents[0];
+}
+
+export interface CompressResult {
+  bytes: Uint8Array;
+  pageCount: number;
+  compression: PdfCompressionStats;
+}
+
+/**
+ * Recompresses supported embedded images without rasterising pages. Text and
+ * vectors stay as they are; unsupported or transparent images are left alone.
+ */
+export async function compressPdf(
+  file: Blob & { name?: string },
+  options: PdfCompressionOptions,
+  runOptions: PdfRunOptions = {},
+): Promise<CompressResult> {
+  const outcome = await run({ kind: 'compress', source: source(file), options }, runOptions);
+  return {
+    bytes: outcome.documents[0],
+    pageCount: outcome.pageCount,
+    compression: outcome.compression ?? { imagesCompressed: 0, imagesSkipped: 0, imageBytesSaved: 0 },
+  };
 }
 
 export interface ProtectResult {

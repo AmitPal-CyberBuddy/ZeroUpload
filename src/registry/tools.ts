@@ -130,6 +130,28 @@ export const ALL_TOOLS: ToolDefinition[] = [
     keywords: ['edit pdf', 'reorder pages', 'add text to pdf', 'add image to pdf'],
   },
   {
+    slug: 'pdf-compressor',
+    name: 'PDF Compressor',
+    shortName: 'Compress PDF',
+    blurb: 'Shrink image-heavy PDFs while keeping text and page layout.',
+    description:
+      'Re-encode embedded JPEG, RGB and grayscale images at a lower quality or dimension, then report the real byte saving. Pages are never rasterised, so selectable text and vectors stay in place.',
+    category: 'pdf',
+    icon: 'compress',
+    status: 'stable',
+    tags: ['Smaller PDF', 'Text kept'],
+    keywords: [
+      'compress pdf',
+      'reduce pdf size',
+      'pdf size reducer',
+      'shrink pdf',
+      'make pdf smaller',
+      'optimize pdf',
+      'reduce pdf file size',
+    ],
+    aliases: ['pdf size reducer', 'pdf file size reducer', 'shrink pdf file'],
+  },
+  {
     slug: 'merge-pdf',
     name: 'Merge PDF',
     shortName: 'Merge',
@@ -441,6 +463,11 @@ const RELATED: Record<string, RelatedEntry[]> = {
     { slug: 'split-pdf', why: 'Keep the pages you edited and drop the ones you did not.' },
     { slug: 'protect-pdf', why: 'Lock the result before sending it anywhere.' },
     { slug: 'file-inspector', why: 'Check the rebuilt document really says what it should.' },
+  ],
+  'pdf-compressor': [
+    { slug: 'pdf-editor', why: 'Remove unnecessary pages before compressing the images that remain.' },
+    { slug: 'split-pdf', why: 'Send only the pages a recipient needs instead of compressing the whole document.' },
+    { slug: 'protect-pdf', why: 'The smaller copy may be the one you share, so protect it before sending.' },
   ],
   'merge-pdf': [
     { slug: 'split-pdf', why: 'Merging is how pages arrive; splitting is how they leave.' },

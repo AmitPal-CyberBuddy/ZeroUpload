@@ -203,7 +203,7 @@ describe('tool registry', () => {
     }
     // A file-type page lists only the jobs its own tools belong to.
     const pdfJobs = jobsForCategory(TOOLS_BY_CATEGORY.pdf.map((tool) => tool.slug));
-    expect(pdfJobs.map((job) => job.id)).toEqual(expect.arrayContaining(['lock', 'unlock', 'pages']));
+    expect(pdfJobs.map((job) => job.id)).toEqual(expect.arrayContaining(['compress', 'lock', 'unlock', 'pages']));
     expect(pdfJobs.map((job) => job.id)).not.toContain('unpack');
   });
 

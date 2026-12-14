@@ -7,3 +7,9 @@ dist-ssr
 coverage
 tsconfig.tsbuildinfo
 .review/
+.cache/
+
+# The TypeScript compiler emits beside sources unless run with --noEmit.
+# Never let generated JavaScript shadow the source modules.
+/src/**/*.js
+/tests/**/*.js

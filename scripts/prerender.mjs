@@ -108,7 +108,7 @@ for (const route of routes) {
   const depth = depthOf(route.path);
   const html = documentFor({
     head: headFor(route),
-    body: staticBuild.renderRoute(route.path),
+    body: await staticBuild.renderRoute(route.path),
     depth,
   });
   const target = route.path === '/' ? join(dist, 'index.html') : join(dist, route.path, 'index.html');

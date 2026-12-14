@@ -133,6 +133,13 @@ describe('what the workspace offers', () => {
     expect(tools).not.toContain('merge-pdf');
   });
 
+  it('offers a real PDF compressor rather than routing compression through the editor', () => {
+    const edge = availableEdges('pdf').find((item) => item.capability === 'compress');
+    expect(edge?.tool).toBe('pdf-compressor');
+    expect(edge?.accepts).toContain('pdf');
+    expect(edge?.produces).toContain('pdf');
+  });
+
   it('offers unlock for both PDF and Office, which is the grouping the review asked for', () => {
     expect(availableEdges('pdf').some((edge) => edge.tool === 'unlock-pdf')).toBe(true);
     expect(availableEdges('office').some((edge) => edge.tool === 'unlock-office')).toBe(true);

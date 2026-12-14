@@ -91,7 +91,7 @@
 }
 
 .preview-frame figcaption {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.14em;
   color: var(--text-muted);
 }
@@ -255,7 +255,7 @@
 /* A secondary fact under the size (page count), quieter than the size itself. */
 .manifest__detail {
   font-style: normal;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 

@@ -169,8 +169,8 @@
   --surface: #ffffff;
   --surface-2: #f7f8fa;
   --surface-3: #eef1f4;
-  --line: rgba(11, 20, 28, 0.09);
-  --line-strong: rgba(11, 20, 28, 0.18);
+  --line: rgba(11, 20, 28, 0.13);
+  --line-strong: rgba(11, 20, 28, 0.24);
   --text: #0b1216;
   --text-secondary: #48545e;
   --text-muted: #626d78; /* 4.97:1 on surface-2 */

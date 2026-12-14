@@ -43,6 +43,11 @@ export const PAGE_META: Record<string, PageMeta> = {
     description:
       'What runs in your browser, what the limits are, and why no file is ever sent to a server. The architecture explained in plain terms.',
   },
+  '/test-fixtures/': {
+    title: `Pentester Mode — Upload Test Fixtures · ${BRAND}`,
+    description:
+      'Authorized, local-only fixture generator: benign test files for size, type, filename and MIME checks during upload testing you are authorized to run.',
+  },
   '/tools/?job=': {
     /*
      * A filtered view of the catalogue. Eight near-identical URLs behind one
@@ -69,9 +74,9 @@ export const CATEGORY_META: Record<string, PageMeta> = {
       'Compress, convert, resize, crop, rotate and turn images into favicons in your browser. JPEG, PNG, WebP and AVIF, with nothing uploaded.',
   },
   pdf: {
-    title: `PDF Tools — Merge, Split, Protect, Unlock · ${BRAND}`,
+    title: `PDF Tools — Compress, Merge, Split, Protect · ${BRAND}`,
     description:
-      'Merge, split, rotate and password-protect PDFs, or turn photos into a document. Pages are copied, text stays selectable, nothing is uploaded.',
+      'Compress image-heavy PDFs, merge, split, rotate and password-protect documents, or turn photos into a PDF. Text stays selectable and nothing is uploaded.',
   },
   archive: {
     title: `ZIP & Office Tools — Create, Extract, Unlock · ${BRAND}`,
@@ -131,6 +136,11 @@ export const TOOL_META: Record<string, PageMeta> = {
   'pdf-editor': {
     title: `PDF Editor — Reorder Pages & Add Content · ${BRAND}`,
     description: 'Reorder PDF pages and add text, images or rectangles, then preview and download the edited copy locally in your browser.',
+  },
+  'pdf-compressor': {
+    title: `PDF Compressor — Reduce PDF Size Locally · ${BRAND}`,
+    description:
+      'Shrink image-heavy PDFs by re-encoding embedded pictures at a lower quality or dimension. Text stays selectable and the real size saving is shown.',
   },
   'merge-pdf': {
     title: `Merge PDF — Combine PDFs Locally · ${BRAND}`,
@@ -238,7 +248,7 @@ export const HUB_META: Record<string, PageMeta> = {
   compress: {
     title: `Compress — Images and PDFs, With Real Savings · ${BRAND}`,
     description:
-      'Shrink JPEG, PNG, WebP and AVIF images with a quality dial, or rebuild a PDF without its unused objects. Every result reports the measured byte saving.',
+      'Shrink JPEG, PNG, WebP and AVIF images with a quality dial, or re-encode the embedded pictures in a PDF while keeping its text. Real byte savings are shown.',
   },
   lock: {
     title: `Add a Password — Encrypted PDF and ZIP · ${BRAND}`,

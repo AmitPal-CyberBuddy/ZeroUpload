@@ -127,6 +127,13 @@ p {
   color: var(--text-muted);
 }
 
+/* Balanced headings: no widows like "browser." alone on a line. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
 .eyebrow {
   font-family: var(--font-sans);
   font-size: var(--text-2xs);

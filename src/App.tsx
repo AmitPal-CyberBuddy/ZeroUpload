@@ -1,4 +1,4 @@
-import { Suspense, useEffect } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { SiteHeader } from './components/layout/SiteHeader';
 import { SiteFooter } from './components/layout/SiteFooter';
@@ -13,6 +13,15 @@ import { Spinner } from './components/ui/Spinner';
 import { useRouteFocus } from './hooks/useRouteFocus';
 import { useScrollRestoration } from './hooks/useScrollRestoration';
 import { discardHandoffExcept } from './lib/files/handoff';
+import { isFixturesPath, recordRoute } from './lib/modeSwitch';
+
+/**
+ * The Pentester Mode workspace is a separate, heavier chunk (fixture engines,
+ * encoders): lazy like the tools, so the file-tools entry never pays for it.
+ */
+const TestFixturesPage = lazy(() =>
+  import('./pages/TestFixturesPage').then((module) => ({ default: module.TestFixturesPage })),
+);
 
 /**
  * Routes are real paths (`/tools/image-compressor/`), not fragments, so every
@@ -31,6 +40,7 @@ import { discardHandoffExcept } from './lib/files/handoff';
 function RouteChange() {
   const { pathname } = useLocation();
   useEffect(() => discardHandoffExcept(pathname), [pathname]);
+  useEffect(() => recordRoute(pathname), [pathname]);
   useScrollRestoration();
   useRouteFocus();
   return null;
@@ -68,10 +78,34 @@ function RouteFallback() {
   );
 }
 
+/**
+ * The mode transition, as one shot: when the pathname crosses between file
+ * tools and Pentester Mode (either direction), a thin accent line sweeps the
+ * viewport once. The element is keyed so each crossing remounts and replays;
+ * durations come from motion tokens, and the global reduced-motion block
+ * collapses the whole thing to an instant swap.
+ */
+function ModeSweep() {
+  const { pathname } = useLocation();
+  const inFixtures = isFixturesPath(pathname);
+  const wasInFixtures = useRef(inFixtures);
+  const [sweep, setSweep] = useState(0);
+
+  useEffect(() => {
+    if (wasInFixtures.current === inFixtures) return;
+    wasInFixtures.current = inFixtures;
+    setSweep((count) => count + 1);
+  }, [inFixtures]);
+
+  if (sweep === 0) return null;
+  return <div key={sweep} className="mode-sweep" aria-hidden="true" />;
+}
+
 export function App() {
   return (
     <>
       <RouteChange />
+      <ModeSweep />
       <SkipLink />
       <div className="app-bg" aria-hidden="true" />
       <SiteHeader />
@@ -83,6 +117,10 @@ export function App() {
             <Route path="/tools" element={<ToolsPage />} />
             <Route path="/tools/:slug" element={<ToolRoute />} />
             <Route path="/how-it-works" element={<ArchitecturePage />} />
+            {/* Pentester Mode: a workspace, not a tool — it generates fixtures,
+                it does not process the reader's files, so it stays out of the
+                tool registry and gets its own route. */}
+            <Route path="/test-fixtures/" element={<TestFixturesPage />} />
             {/* The technical write-up used to live here. */}
             <Route path="/architecture" element={<Navigate to="/how-it-works/" replace />} />
             <Route path="*" element={<NotFoundPage />} />

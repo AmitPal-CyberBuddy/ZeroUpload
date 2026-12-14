@@ -8,9 +8,9 @@
  *   in:  { type: 'run', id, operation } | { type: 'cancel', id }
  *   out: { type: 'progress', id, ratio } | { type: 'done', id, outcome } | { type: 'error', … }
  *
- * Cancellation is cooperative: the flag is polled between documents, because a
- * single `PDFDocument.save()` cannot be interrupted from the outside. Reporting
- * that honestly beats pretending a hard cancel exists.
+ * Cancellation is cooperative: the flag is polled between operations and
+ * images, because a single `PDFDocument.save()` cannot be interrupted from the
+ * outside. Reporting that honestly beats pretending a hard cancel exists.
  */
 import { ToolError } from '../files/errors';
 import { encodePdfOutcome, type PdfWorkerRequest, type PdfWorkerResponse } from './protocol';

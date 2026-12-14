@@ -55,6 +55,7 @@ describe('worker protocol encoding', () => {
       pages: [{ index: 0, width: 595, height: 842, originX: 0, originY: 0, rotation: 0 }],
       pageCount: 3,
       documentCount: 2,
+      compression: { imagesCompressed: 4, imagesSkipped: 1, imageBytesSaved: 1234 },
     };
     const { wire, transfer } = encodePdfOutcome(outcome);
     expect(transfer).toHaveLength(2);
@@ -62,6 +63,7 @@ describe('worker protocol encoding', () => {
     expect(decoded.pageCount).toBe(3);
     expect(decoded.documentCount).toBe(2);
     expect(decoded.pages).toEqual(outcome.pages);
+    expect(decoded.compression).toEqual(outcome.compression);
     expect(decoded.documents.map((doc) => [...doc])).toEqual([[1, 2], [3]]);
   });
 
